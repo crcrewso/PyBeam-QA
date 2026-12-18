@@ -19,10 +19,38 @@ def test_values_are_rounded_to_the_resolution_half_away_from_zero(value, resolut
     assert at_resolution(value, resolution) == expected
 
 
-@pytest.mark.parametrize("value, passed", [(1.008, False), (1.004, True), (1.0, True), (0.999, True), (1.01, False)])
-def test_decided_at_the_stated_resolution_with_the_tolerance_passing(value, passed):
-    """docs/results-stability.md: 1.008 mm against 1.0 mm at a 0.01 mm resolution is FAIL; 1.004 mm is PASS."""
+@pytest.mark.parametrize("value, passed", [(1.008, False), (1.004, False), (1.0000001, False), (1.0, True),
+                                           (0.999, True), (1.01, False)])
+def test_decided_as_measured_with_the_tolerance_passing(value, passed):
+    """A value over the tolerance fails however little it is over; the tolerance itself passes."""
     assert WL.decide(value).passed is passed
+
+
+def test_a_value_over_the_tolerance_never_passes_by_rounding():
+    """40.4 HU against 40 HU fails, as it does in pylinac; rounding it to 40 first would pass it."""
+    assert criteria.catphan_hu(40).decide(40.4).passed is False
+    assert criteria.catphan_thickness(0.2).decide(0.2049).passed is False
+    assert criteria.catphan_low_contrast(2).decide(1.6).passed is False   # "at least": 1.6 is not 2
+
+
+def test_floating_point_noise_is_not_a_failure():
+    """abs(50.2 - 50.0) is 0.20000000000000284 in binary floating point; that is the tolerance, not over it."""
+    assert abs(50.2 - 50.0) > 0.2
+    assert criteria.catphan_geometry(0.2).decide(abs(50.2 - 50.0)).passed is True
+    assert criteria.catphan_geometry(0.2).decide(0.2 + 1e-6).passed is False
+
+
+@pytest.mark.parametrize("value, shown, passed", [
+    (1.004, 1.004, False),    # "1 mm: FAIL" would look like a mistake, so a digit is added
+    (1.0004, 1.0004, False),
+    (1.008, 1.01, False),     # the display resolution already agrees with the outcome
+    (0.996, 1.0, True),
+    (1.0, 1.0, True),
+])
+def test_the_value_shown_never_contradicts_the_outcome(value, shown, passed):
+    decision = WL.decide(value)
+    assert decision.passed is passed
+    assert decision.decided_value == shown
 
 
 @pytest.mark.parametrize("value, outcome", [
@@ -62,4 +90,5 @@ def test_combining_decisions():
 
 def test_a_decision_describes_its_rule():
     text = WL.decide(1.008, step=AS1200_PIXEL_MM).describe()
-    assert text == "1.01 mm: FAIL (borderline) (at most 1 mm, decided at 0.01 mm)"
+    assert text == "1.01 mm: FAIL (borderline) (at most 1 mm, as measured)"
+    assert WL.decide(1.004, step=AS1200_PIXEL_MM).describe() == "1.004 mm: FAIL (borderline) (at most 1 mm, as measured)"

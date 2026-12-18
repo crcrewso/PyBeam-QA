@@ -92,13 +92,13 @@ FAILs, and nothing says so on screen. Proposal: a single `core/decision.py`:
 class Criterion:
     name: str                 # "max_2d_cax_to_bb_mm"
     tolerance: float          # 1.0
-    resolution: float         # 0.01 – the decision precision, stated by the test's owner
+    resolution: float         # 0.01 – the precision the value is shown at, stated by the test's owner
     inclusive: bool = True    # PASS if value <= tolerance (state it; don't let it vary by test)
     action_level: float | None = None
 
 def decide(value: float, c: Criterion) -> Outcome:
-    q = round(value / c.resolution) * c.resolution          # decide at the stated precision, once
-    if (q <= c.tolerance) if c.inclusive else (q < c.tolerance):
+    # compare the value as measured: nothing is rounded first (section 4)
+    if (value <= c.tolerance) if c.inclusive else (value < c.tolerance):
         return Outcome.PASS if not borderline(value, c) else Outcome.PASS_BORDERLINE
     return Outcome.FAIL if not borderline(value, c) else Outcome.FAIL_BORDERLINE
 
@@ -106,8 +106,13 @@ def borderline(value, c):     # within one measurement step of the line → flag
     return abs(value - c.tolerance) <= measurement_step(c)
 ```
 
-- **The resolution is a stated, reviewed number per test**, not an accident of display formatting. A pylinac change
-  below that resolution cannot change an outcome.
+- **The comparison is on the value as measured.** An earlier version of this proposal rounded to the resolution
+  first, on the reasoning that a pylinac change below the resolution could then not change an outcome. That
+  reasoning was wrong: rounding only moves the knife edge (from 1.000 to 1.005 mm at 0.01 mm), and it passes values
+  that are over the tolerance (1.004 mm against 1.0 mm; 40.4 HU against 40). Section 4 already says never to
+  compare rounded values. What protects a reader from a knife edge is the borderline flag below.
+- **The resolution is a stated, reviewed number per test**: the precision the value is shown at, and the default
+  width of the borderline band.
 - **The boundary rule is the same everywhere** (`<=` or `<`, chosen once).
 - **"Borderline" is surfaced in the UI and in the report.** A result within one measurement step of the tolerance —
   for an EPID, roughly one pixel at isocentre — is shown as such, so a 1.008 mm against 1.0 mm FAIL is read with the
@@ -229,8 +234,9 @@ compiled from `requirements.in` (pylinac 3.49.0, PySide6 6.7.0, Python 3.12).
 
 **Item 2, the decision module: done for CatPhan and Winston-Lutz.** The other tools are not converted yet:
 Starshot, Picket Fence and Field Analysis still decide in UI code with a strict `<`.
-- `core/decision.py` is the mechanism. It rounds to the criterion's resolution, half away from zero, in decimal
-  arithmetic, and compares. A value equal to the tolerance passes, for every criterion. A value within one measurement
+- `core/decision.py` is the mechanism. It compares the value as measured with the tolerance; differences below
+  1e-9 are treated as floating-point noise. The value is shown at the criterion's resolution, with more digits where
+  that would seem to contradict the outcome (1.004 mm is shown as 1.004, not as "1 mm: FAIL"). A value equal to the tolerance passes, for every criterion. A value within one measurement
   step of the tolerance is borderline, shown as "PASS (borderline)" or "FAIL (borderline)".
 - `core/criteria.py` is the policy, in one table to review: each test's resolution and measurement step, and why.
   - Winston-Lutz: 0.01 mm; borderline within one pixel at isocentre.

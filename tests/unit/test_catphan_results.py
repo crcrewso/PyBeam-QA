@@ -80,11 +80,11 @@ def test_a_value_at_the_hu_tolerance_passes_as_borderline():
     assert r.outcome == "PASS (borderline)"
 
 
-@pytest.mark.parametrize("distance_mm, outcome", [(51.0, "PASS (borderline)"), (51.004, "PASS (borderline)"),
+@pytest.mark.parametrize("distance_mm, outcome", [(51.0, "PASS (borderline)"), (51.004, "FAIL (borderline)"),
                                                   (51.006, "FAIL (borderline)"), (51.2, "FAIL"), (50.5, "PASS")])
-def test_geometry_is_decided_at_0_01_mm_with_the_tolerance_passing(distance_mm, outcome):
-    """pylinac fails a node distance of exactly 50 +/- 1 mm (strict <); PyBeam decides at 0.01 mm and passes the
-    tolerance itself, flagging it borderline (core/criteria.py)."""
+def test_geometry_is_decided_as_measured_with_the_tolerance_passing(distance_mm, outcome):
+    """pylinac fails a node distance of exactly 50 +/- 1 mm (strict <); PyBeam passes the tolerance itself, flagging
+    it borderline, and fails anything over it however little (core/criteria.py)."""
     data = copy.deepcopy(load("catphan604_pylinac-3.49.0.json"))
     data["ctp404"]["line_distances_mm"] = [distance_mm, 50.0, 50.0, 50.0]
     check = next(c for c in convert(data).checks if c.name == "Geometry (scaling)")

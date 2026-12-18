@@ -17,10 +17,11 @@
 """How each test's tolerances are decided: the resolutions and measurement steps, in one reviewable place.
 
 The tolerances themselves come from the user (the worksheet's spin-boxes). What is stated here is the rest of the rule
-(core/decision.py): the precision each value is decided at, and how close to the tolerance counts as borderline.
+(core/decision.py): the precision each value is shown at, and how close to the tolerance counts as borderline. The
+comparison itself is always on the value as measured.
 Change these deliberately, with a note of why; they decide clinical outcomes.
 
-| Test | Value decided | Resolution | Borderline band |
+| Test | Value decided | Shown at | Borderline band |
 |---|---|---|---|
 | CatPhan HU linearity | abs(measured - nominal) per material | 1 HU | 1 HU |
 | CatPhan uniformity | abs(measured) per ROI (nominal 0 HU) | 1 HU | 1 HU |
@@ -37,9 +38,10 @@ Why these bands:
 - An EPID pixel at isocentre (about 0.34 mm on an AS1200 at 100 cm) is the scale on which a Winston-Lutz result can
   move between deliveries, and pylinac's own image generator places the BB on whole pixels.
 
-The boundary rule is the same everywhere: a value equal to the tolerance passes. pylinac itself uses "<=" for HU and
-uniformity but a strict "<" for geometry and slice thickness, so at exactly the tolerance PyBeam QA can pass a value
-pylinac would fail; that difference is deliberate (docs/results-stability.md, section 2).
+The boundary rule is the same everywhere: a value equal to the tolerance passes, and a value over it fails however
+little it is over. pylinac itself uses "<=" for HU and uniformity but a strict "<" for geometry and slice thickness, so
+at exactly the tolerance, and only there, PyBeam QA can pass a value pylinac would fail; that difference is deliberate
+(docs/results-stability.md, section 2).
 """
 
 from core.decision import Bound, Criterion

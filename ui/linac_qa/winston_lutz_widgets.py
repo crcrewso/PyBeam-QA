@@ -61,7 +61,7 @@ pg.setConfigOptions(antialias=True, imageAxisOrder='row-major')
 
 
 def wl_decision(distance_mm: float, tolerance_mm: float, pixel_size_mm: float | None = None) -> Decision:
-    """PASS/FAIL for a CAX-to-BB distance, by core/decision.py: decided at 0.01 mm, the tolerance itself passing, and
+    """PASS/FAIL for a CAX-to-BB distance, by core/decision.py: compared as measured, the tolerance itself passing, and
     borderline within one pixel at isocentre (core/criteria.py)."""
     return criteria.winston_lutz(tolerance_mm).decide(distance_mm, step=pixel_size_mm)
 
