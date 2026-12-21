@@ -245,8 +245,8 @@ Use `<name>` for the module stem (e.g. `vmat`), `<Name>` for class names (e.g. `
    branch (§2.1).
 7. **Report:** add `<Name>Report(BaseReport)` to `core/tools/report.py`.
 8. **Dependencies:** if you add a library:
-   - add it to `requirements.in`;
-   - recompile the lock `requirements.txt` with the command at the top of `requirements.in`;
+   - add it to `dependencies` in `pyproject.toml` (`uv add <package>` does this and updates `uv.lock`);
+   - export `requirements.txt` from the lock with the command in `pyproject.toml`;
    - update the README requirements and the About dialog (`ui/util_widgets/dialogs.py`).
 9. **Tests:**
    - add a launcher test and at least one known-answer test under `tests/gui/` (see

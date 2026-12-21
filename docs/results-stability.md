@@ -222,7 +222,9 @@ In order of value for the effort:
 ## Where this stands (branch `integ/docs-catphan-ci`)
 
 **Item 1, pinning: done.** `requirements.txt` is an exact, cross-platform lock of the set the tests pass with,
-compiled from `requirements.in` (pylinac 3.49.0, PySide6 6.7.0, Python 3.12).
+compiled from `requirements.in` (pylinac 3.49.0, PySide6 6.7.0, Python 3.12). Since 2026-12-21 the direct
+dependencies are in `pyproject.toml` and the lock is `uv.lock`, with the same versions; `requirements.txt` is exported
+from it for pip and CI.
 
 **Section 5's CI and canary: done.**
 - `.github/workflows/tests.yml` runs `pytest tests` on every push and pull request, on Ubuntu and Windows, from the

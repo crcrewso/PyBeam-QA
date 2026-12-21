@@ -38,14 +38,15 @@ tested for.
   - PySide6 6.7.0, the version that generated `ui/py_ui/`;
   - pyqtgraph, reportlab, pdfrw, py_linq, numpy, scipy and matplotlib.
 
-The direct dependencies are listed in [`requirements.in`](requirements.in), which also says how to recompile the
-lock.
+The direct dependencies are listed in [`pyproject.toml`](pyproject.toml). [`uv.lock`](uv.lock) pins every package
+exactly, and `requirements.txt` is exported from it for pip; `pyproject.toml` says how to update both.
 
 ## Installation
 1. Download the source code from the repository.
-2. (Optional but highly recommended) Create a virtual environment for PyBeam-QA to avoid dependency conflicts
-with existing python libraries, e.g. `python3.12 -m venv .venv`.
-3. Install the dependencies: `pip3 install -r requirements.txt` (or `uv pip install -r requirements.txt`).
+2. With [uv](https://docs.astral.sh/uv/): `uv sync` makes `.venv` on Python 3.12 with the locked packages and the
+test tools. Then `uv run python main.py` starts the app and `uv run pytest` runs the tests.
+3. Or with pip: create a virtual environment for PyBeam-QA to avoid dependency conflicts with existing python
+libraries, e.g. `python3.12 -m venv .venv`, then install the dependencies: `pip3 install -r requirements.txt`.
 
 ## Quick start
 To run the application simply navigate to the source code directory and run the following command:\
